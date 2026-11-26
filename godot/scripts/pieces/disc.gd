@@ -3,6 +3,8 @@ extends RigidBody3D
 ## Ammo: a flat stone disc fired by a crossbow or catapult.
 
 var radius := 0.25
+## Which side fired this stone.
+var side := 0
 
 
 func setup(heavy_mult: float) -> Disc:

@@ -184,3 +184,31 @@ Our game borrows only these generic mechanics. Names, factions, figures, art, ca
 - Fort building before battle: place your own bricks and figures, like setting up the board.
 - Capturing enemy ammo by hitting it, from the original. Flags and banners.
 - Meta-unlocks between runs, more factions, event nodes on a run map, and relics with dice synergies.
+
+## 8. v0.3: fort building and chain reactions
+
+The owner asked for more castle pieces, a placement phase, and board-game-style chain reactions.
+
+**Research (genre reference, mechanics only):**
+- Editions of the original game include shields that slot into the wall and a gate arch with a destructible drawbridge.
+- An older expansion had a battle shield that pops open when struck.
+- Expansions add turrets, towers, balconies, stairs and a prison gate.
+- Flags, plus a treasure under the tower.
+- In both the original and the re-editions, players build their castles before the fight.
+
+**What v0.3 adds:**
+- **Setup phase.** Each side starts from a default fort and must place every piece left in its tray before tapping Ready.
+  - Tap a piece to pick it up, then tap a spot to put it down (on the table or on top of another piece).
+  - Rotate, and send pieces back to the tray.
+  - In Skirmish, the two players build one after the other. The CPU builds automatically.
+- **New pieces:** Turret (figures stand on top), Plank, Gate (arch plus drawbridge), Shield, Banner, Powder keg, Treasure chest.
+- **Chain reactions:**
+  - An enemy stone hitting a **Shield** lowers that side's **drawbridges**, opening the gate.
+  - A **Powder keg** explodes when struck or knocked over. Its blast pushes everything within about 2.6 units and sets off other kegs.
+  - A toppled **Banner** gives the other side **+1 die** on its next turn.
+  - An enemy stone touching your **Treasure** wins them the battle. This is a homage to an optional rule in the original game.
+- **Crossbow clarity:**
+  - Figures fire from the height they stand at, so a warrior on a turret or a plank-topped wall shoots over the wall.
+  - The aim preview turns **red** with a warning when your own pieces block the shot.
+  - March can climb onto pieces.
+- **Run rewards** now include building supplies: Master Masons (+6 bricks), Siege Engineer (+1 turret and +1 plank), Alchemist (+1 keg), and Bannermen (+2 banners and +1 shield).

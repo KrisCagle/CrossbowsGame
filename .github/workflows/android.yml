@@ -61,7 +61,7 @@ jobs:
       - name: Stamp version from run number
         run: |
           sed -i "s/^version\/code=.*/version\/code=${{ github.run_number }}/" godot/export_presets.cfg
-          sed -i "s/^version\/name=.*/version\/name=\"0.2.${{ github.run_number }}\"/" godot/export_presets.cfg
+          sed -i "s/^version\/name=.*/version\/name=\"0.3.${{ github.run_number }}\"/" godot/export_presets.cfg
 
       - name: Export debug APK
         env:

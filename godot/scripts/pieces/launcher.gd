@@ -26,12 +26,12 @@ func _init() -> void:
 	visible = false
 
 
-## Shows the launcher at `pos`, facing horizontal direction `dir`.
+## Shows the launcher with its base at `pos` (y = the surface it stands on), facing horizontal direction `dir`.
 func show_at(kind: String, pos: Vector3, dir: Vector3) -> void:
 	visible = true
 	_xbow.visible = kind == "crossbow"
 	_cat.visible = kind == "catapult"
-	global_position = Vector3(pos.x, 0.0, pos.z)
+	global_position = pos
 	if dir.length() > 0.01:
 		rotation.y = atan2(-dir.z, dir.x)
 	_arm.rotation.z = 0.0

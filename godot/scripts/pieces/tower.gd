@@ -6,6 +6,8 @@ const RADIUS := 0.6
 const HEIGHT := 2.4
 
 var side := 0
+var half_height := HEIGHT / 2
+var footprint := RADIUS
 
 
 func setup(p_side: int, color: Color, p_mass: float) -> Tower:

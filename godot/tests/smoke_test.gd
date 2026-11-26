@@ -20,14 +20,13 @@ func _initialize() -> void:
 	battle = Battle.new()
 	battle.setup([p, run.enemy_army()], int(Time.get_unix_time_from_system()))
 	battle.finished.connect(func(w: int) -> void: winner = w)
-	root.add_child(battle)
-	# Freeze the turn loop for the stability check by holding the battle in RESOLVE-free idle.
-	battle.state = Battle.S.OVER
+	root.add_child(battle)  # both sides are AI, so setup is automatic and the battle starts after ~1.2s
 
 
 func _process(_delta: float) -> bool:
 	frame += 1
-	if frame == 180:
+	if frame == 66:
+		# Forts have had ~1s to settle and no shot has been fired yet.
 		var down := 0
 		for side in 2:
 			for f in battle.figures[side]:
@@ -35,15 +34,14 @@ func _process(_delta: float) -> bool:
 					down += 1
 			if battle.towers[side].is_toppled():
 				failures.append("tower %d fell on its own" % side)
-			for b in battle.bricks[side]:
-				if b.displaced():
-					failures.append("brick drifted on its own at %s" % b.global_position)
-					break
-		print("figures toppled after 3s idle: ", down)
+			for p in battle.castle[side]:
+				if is_instance_valid(p) and p.is_toppled():
+					failures.append("side %d %s fell over on its own at %s" % [side, p.kind, p.global_position])
+			if battle._tray_count(side) > 0:
+				failures.append("side %d has unplaced tray pieces" % side)
+		print("figures toppled after setup: ", down, "; pieces per side: ", battle.castle[0].size(), "/", battle.castle[1].size())
 		if down > 0:
 			failures.append("%d figures fell over on their own" % down)
-		battle.state = Battle.S.ROLLING
-		battle._start_turn()
 	if winner >= 0:
 		print("battle over after %d turns, %d shots: winner side %d (%s)" % [battle.turn_count, battle.shots,
 			winner, battle.armies[winner]["name"]])

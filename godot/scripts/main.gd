@@ -81,8 +81,10 @@ func _show_next_battle() -> void:
 	var b: Dictionary = run.current_battle()
 	var box := _panel("Battle %d of %d: %s%s" % [run.battle_index + 1, RunState.BATTLES.size(), b["name"],
 		"  (BOSS)" if b.get("boss", false) else ""])
-	_text(box, "Enemy: %d warriors + general, %d-layer %s wall.\nYour upgrades: %s" % [
-		b["warriors"], b["wall_layers"], b["wall_kind"], _taken_text()], 30)
+	var sup: Dictionary = b["supply"]
+	_text(box, "Enemy: %d warriors + general, %d %s bricks, %d powder keg%s.\nYour upgrades: %s" % [
+		b["warriors"], sup["brick"], "stone" if b["stone"] else "wooden", sup["keg"], "" if sup["keg"] == 1 else "s",
+		_taken_text()], 30)
 	_button(box, "To battle!", _start_battle)
 
 
@@ -102,11 +104,13 @@ func _show_title() -> void:
 		battle.queue_free()
 		battle = null
 	var box := _panel("SIEGE  ·  Dice & Stone")
-	_text(box, "Roll action dice, then fire catapults and crossbows from beside your figures,\n" +
-		"march warriors, and mend your walls. Topple the enemy tower or knock down\nevery enemy figure to win.", 30)
+	_text(box, "Build your fort, then roll action dice to fire catapults and crossbows,\n" +
+		"march warriors and mend walls. Strike shields to drop drawbridges, blow up powder kegs,\n" +
+		"topple banners for bonus dice. Win by toppling the enemy tower, knocking down every\n" +
+		"enemy figure, or hitting their treasure chest.", 28)
 	_button(box, "Start a Run  (vs CPU)", start_run)
 	_button(box, "Skirmish  (2 players, pass & play)", start_skirmish)
-	_text(box, "Prototype v0.2", 24)
+	_text(box, "Prototype v0.3", 24)
 
 
 func _show_message(msg: String, buttons: Array) -> void:
