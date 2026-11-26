@@ -5,7 +5,7 @@ config_version=5
 
 [application]
 
-config/name="Siege Prototype"
+config/name="Siege: Dice & Stone"
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.4", "GL Compatibility")
 config/icon="res://icon.svg"
@@ -25,8 +25,8 @@ pointing/emulate_mouse_from_touch=true
 [physics]
 
 common/physics_ticks_per_second=60
-2d/default_gravity=980.0
-2d/solver/solver_iterations=24
+3d/physics_engine="Jolt Physics"
+3d/default_gravity=25.0
 
 [rendering]
 

@@ -151,3 +151,36 @@ Gate after **M1**: if aiming and toppling don't feel good on a phone, stop and f
 
 ### Testing from a phone
 The owner often works from a phone, so every push to the dev branch should produce an **installable Android debug APK** through GitHub Actions. It's attached to a GitHub Release so the owner can download and sideload it straight from the phone. The free **Godot Editor app for Android** (Google Play) can also open the project for light edits.
+
+---
+
+## 7. Tabletop model (v0.2): replaces the 2D side view in §2.1
+
+The owner wants the game to feel like the physical tabletop siege games: pieces on a table that you move and that really fall over. It should add **dice** and roguelite layers on top.
+
+### 7.1 Research notes (genre reference, mechanics only)
+Tabletop dexterity siege games of this genre (the 1983 original and its later re-editions) share these mechanics:
+- Each side builds a **brick wall** in front of its fort and sets up **warriors plus a leader**, often with a **tower**.
+- **Crossbow-style** launchers send ammo **low and fast** across the table to smash walls. **Catapult-style** launchers **lob** ammo over walls.
+- Figures that are **knocked over are out**. In the original you could also lose if your **tower fell**.
+- A modern re-edition gives each turn **two actions, Move or Fire**. You fire from beside one of your figures, **no further forward** than it, and you win by knocking down every enemy warrior and the leader.
+- None of the editions we found use dice. **Action dice are our own addition.**
+
+Our game borrows only these generic mechanics. Names, factions, figures, art, card text, and rules wording are all original.
+
+### 7.2 How v0.2 plays
+- **3D tabletop** (Godot 4.4, Jolt physics): a wooden table with a felt mat for each side. Toy-like figures, bricks, a tower, and stone discs, all physics bodies.
+- **Turn:** roll your **action dice** (3 by default). Spend **2** of them, with **1 reroll** of unused dice. Die faces: `CATAPULT ×2, CROSSBOW ×2, MARCH, MEND`.
+  - **Catapult / Crossbow:** tap one of your standing figures. The launcher is placed beside it and slightly behind (never further forward). Drag back and release to fire. The catapult lobs at a fixed 50°. The crossbow fires low and fast, so your own wall blocks it unless you've marched forward first.
+  - **March:** move one figure up to 3.5 units, within your half, to a clear spot.
+  - **Mend:** rebuild up to 2 displaced bricks of your wall.
+- **Down:** a figure is out once it tips past 60° or leaves the table. If your **general is down**, you roll one fewer die (minimum 2).
+- **Lose** when your **tower topples** or **all your figures are down**.
+- **Run:** 3 battles (Bandit Stockade → Goblin Redoubt → boss *The Iron Bastion*). Enemies get more warriors, more wall layers, more dice, and better aim each battle. After each win, pick **1 of 3 spoils**: War Drum (+1 die), Lucky Charm (+1 reroll), Heavy Stones, Steel Bolts, Forced March, Master Masons (+1 wall layer), Reinforcements (+1 warrior), Loaded Die / Drill Sergeant (change die faces), and Field Marshal (rare: spend 3 dice). Losing ends the run.
+- **Skirmish:** a single 2-player pass-and-play battle.
+
+### 7.3 Next ideas
+- Physical 3D dice rolled onto the table.
+- Fort building before battle: place your own bricks and figures, like setting up the board.
+- Capturing enemy ammo by hitting it, from the original. Flags and banners.
+- Meta-unlocks between runs, more factions, event nodes on a run map, and relics with dice synergies.
