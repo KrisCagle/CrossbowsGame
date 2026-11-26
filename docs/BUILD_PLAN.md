@@ -141,10 +141,13 @@ Gate after **M1**: if aiming and toppling don't feel good on a phone, stop and f
 
 ---
 
-## 6. Open questions for the owner
-1. **Name and theme:** pick a final title and setting (classic medieval, fantasy, whimsical toy-soldiers, …).
-2. **Art direction:** 2D hand-drawn, pixel art, or low-poly 3D rendered side-on?
-3. **Monetization:** premium (paid up front), free with cosmetics, or free demo plus unlock?
-4. **Multiplayer priority:** is async Ghost Siege enough for launch, or is a live 1v1 duel a must-have?
-5. **Platforms first:** iOS, Android, or both? (iOS needs a Mac for builds and signing.)
-6. **Team:** solo dev plus Claude, or are artists/sound designers available? This changes the milestone sizes a lot.
+## 6. Decisions (2026-11-26)
+1. **Theme:** medieval fantasy. Final title still to come.
+2. **Art direction:** a mix of styles. Explore in M2–M5, starting with placeholder shapes, then pick a look per layer (for example, painted backgrounds with crisp 2D pieces).
+3. **Monetization:** free at launch. Paid features come later, so keep a store and entitlement layer in mind but don't build it in v1.
+4. **Multiplayer:** live 1v1 head-to-head is the goal. Start with single-player and pass-and-play. Async Ghost Siege becomes optional, and the live-duel milestone moves into M6.
+5. **Platform:** Android first. iOS later.
+6. **Team:** owner plus Claude. Favor simple art pipelines, data-driven content, and automated builds.
+
+### Testing from a phone
+The owner often works from a phone, so every push to the dev branch should produce an **installable Android debug APK** through GitHub Actions. It's attached to a GitHub Release so the owner can download and sideload it straight from the phone. The free **Godot Editor app for Android** (Google Play) can also open the project for light edits.
