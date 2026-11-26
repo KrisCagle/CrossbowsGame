@@ -1,0 +1,7 @@
+# Godot cache (regenerated on import)
+godot/.godot/
+# Build outputs
+build/
+*.apk
+*.aab
+*.idsig
