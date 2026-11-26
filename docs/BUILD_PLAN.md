@@ -1,0 +1,150 @@
+# Build Plan: Siege Roguelite (working title)
+
+A turn-based **artillery-and-fortress** roguelite for mobile. You build a fort, set up troops, then take turns firing siege engines to knock down the other side's walls and soldiers. You can play solo against the AI or against other people.
+
+> **IP note:** The game uses the *genre and mechanics* of tabletop siege games (build a wall, launch projectiles, topple the troops). Its name, factions, characters, art, audio, and rules text are all original. Nothing (name, logo, figures, box art, or rulebook wording) is copied from an existing commercial board game. "Siege Roguelite" is a placeholder name.
+
+---
+
+## 1. Key technical decision: use Godot 4 from the start
+
+The goal is "mobile now, full Godot version later." The best way there is to **build the mobile version in Godot 4 now**:
+
+- Godot 4.x exports to iOS and Android natively, and later to PC/Steam, consoles (through partners), and web.
+- If we build mobile in something else (React Native, Unity, a web build) and port later, we rewrite the physics, AI, and UI. That's the most expensive part of the project.
+- The "full version" then means adding content, features, and platforms to the same codebase instead of starting over.
+
+**Language:** GDScript for game code. Move hot paths (AI shot search) to C# or GDExtension only if profiling shows a need.
+
+**Architecture rule:** keep the **game rules and simulation** apart from the **presentation**. Rules, run state, the economy, and the AI live in plain scripts/resources and take no input from scenes. That lets us run headless simulations for AI, balance testing, and replay verification.
+
+---
+
+## 2. Game design (v1 scope)
+
+### 2.1 Core battle loop
+1. **Fortify phase.** Each side places wall blocks (wood, stone, iron) and troops on its half of the field, within a budget.
+2. **Siege phase.** Players take turns. Each turn the player picks one engine (catapult, crossbow/ballista, trebuchet, and so on), aims by dragging back like a slingshot, and fires.
+3. Projectiles use 2D rigid-body physics. Blocks topple and troops fall. A troop that falls or is knocked over is out.
+4. **Win condition:** remove all enemy troops, or knock out the enemy **commander**, which ends the battle faster.
+5. Optional: between shots, spend a small "action" (repair one block, move one troop, play a tactic card).
+
+**Camera/view:** 2D side-view is recommended for mobile. It's readable, cheap to render, and gives reliable physics. A 3D tabletop look can be a "full version" upgrade.
+
+### 2.2 Roguelite run structure
+- **Run map:** a branching node map over 3 acts (Slay-the-Spire style graph), about 12–15 nodes per act.
+- **Node types:** Battle, Elite Battle, Event (narrative choice), Armory (shop), Forge (upgrade or remove a card), Rest (repair the fort or heal troops), Boss Castle.
+- **Your "deck" is your army:**
+  - *Engines* (catapult, crossbow, trebuchet, bombard, …) with upgrade tiers
+  - *Ammo cards* (stone, fire pot, chain shot, split shot, ice, …), drawn each turn
+  - *Fort pieces* (block types and special structures: mantlet, tower, moat)
+  - *Troops* (commander, archer, engineer, shieldbearer) with passive abilities
+  - *Relics:* run-long passive modifiers ("first shot each battle splits in 3")
+- **Persistence within a run:** the fort carries damage between battles unless you repair it. That makes the Rest/Forge choices matter.
+- **Meta progression:** between runs you unlock new factions, engines, and relics, and they join the reward pool. Avoid big flat stat boosts so skill and runs stay central.
+- **Factions (original):** 3 at launch, each with a starting kit and identity. For example, *stoneworkers* (sturdy walls), *tinkerers* (exotic ammo), and *raiders* (mobile troops, weak walls).
+
+### 2.3 Modes
+| Mode | v1 (mobile launch) | Later |
+|---|---|---|
+| Solo roguelite run vs AI | ✅ | more acts, ascension levels |
+| Local pass-and-play (1 device) | ✅ | |
+| Async "Ghost Siege" PvP: your saved fort and loadout get attacked by other players, and you attack theirs | ✅ (stretch) | leaderboards, seasons |
+| Live 1v1 duel with drafted loadouts | ❌ | ✅ |
+| Co-op run (2 players vs AI) | ❌ | ✅ full version |
+
+Turn-based play fits **async** multiplayer well, and async is far cheaper and more robust on mobile than real-time netcode.
+
+---
+
+## 3. Technical design
+
+### 3.1 Physics and determinism (the hard problem)
+Godot's physics is **not deterministic across devices**. A shot simulated on two phones can end differently. Strategy:
+
+- **Single-player:** no issue.
+- **Pass-and-play:** no issue (one device).
+- **Async and live multiplayer: shooter-authoritative results.** The shooting client simulates the shot, records the trajectory and the **final settled state** (each body's transform and alive/dead), and sends that. Opponents play back the recorded result instead of re-simulating it.
+- **Anti-cheat (later):** run a headless Godot server that re-simulates submitted shots and rejects results outside a tolerance. Not needed for friends-only play at launch.
+- Settling rule: a shot ends when all bodies are asleep, or after a hard cap (for example 6 s), so turns stay bounded.
+
+### 3.2 AI opponent
+- **Shot selection:** sample candidate (engine, ammo, angle, power) tuples. Score them with a fast **ballistic estimate** (analytic arc against target bounding boxes), then refine the top N by simulating in an off-screen physics space.
+- **Difficulty:** add aim noise, limit the number of candidates, and use target-priority heuristics (commander > exposed troops > load-bearing blocks).
+- **Fort building:** fort layouts are templates per act/boss, plus procedural variation within a budget. The AI doesn't need to "design" forts in v1.
+- Seeded RNG per run so runs are reproducible for debugging and daily-seed challenges.
+
+### 3.3 Backend (multiplayer phase only)
+- **Recommended: [Nakama](https://heroiclabs.com/nakama/)** (open source, has an official Godot client). It gives accounts, matchmaking, async/turn-based match storage, leaderboards, and server-side Lua/Go/TS logic. Self-host it, or use Heroic Cloud.
+- Alternative: Firebase (Auth + Firestore + Cloud Functions), which has no first-party Godot SDK.
+- Single-player and pass-and-play need **no backend**. Save files are local, with optional cloud save later.
+
+### 3.4 Project layout
+```
+/godot/                    Godot 4 project root
+  project.godot
+  /core/                   pure logic, no nodes required
+    rules/                 turn order, win conditions, budgets
+    run/                   run map generation, node resolution, rewards
+    data/                  Resource definitions (EngineDef, AmmoDef, TroopDef, RelicDef, BlockDef)
+    ai/                    shot search, difficulty profiles
+    rng.gd                 seeded RNG wrapper
+  /content/                .tres data files: engines, ammo, troops, relics, factions, fort templates
+  /scenes/
+    battle/                battlefield, fort pieces, projectiles, aiming UI
+    run_map/
+    menus/
+  /net/                    Nakama client wrapper, shot-result serialization
+  /tests/                  GUT unit tests + headless sim tests
+/docs/                     design docs, this plan
+/tools/                    balance-sim scripts, export helpers
+```
+
+Content is **data-driven** (Godot `Resource` files), so adding an engine, relic, or troop needs no code change in most cases.
+
+### 3.5 Tooling
+- Godot 4.x (pin the exact minor version in the README)
+- Testing: **GUT** (Godot Unit Test) and headless runs via `godot --headless`
+- CI: GitHub Actions running headless tests and exporting Android/iOS builds (iOS signing needs a macOS runner and an Apple Developer account)
+- Distribution: TestFlight (iOS) and Google Play Internal Testing (Android)
+
+---
+
+## 4. Milestones
+
+| # | Milestone | Outcome | Rough size |
+|---|---|---|---|
+| **M0** | Setup | Godot project, folder layout, CI with headless tests, Android debug export on a phone | ~1 week |
+| **M1** | **Core shot prototype** | One catapult, drag-to-aim, blocks and troops that topple, turn handoff in pass-and-play. *Is flinging stuff fun on a phone?* | 1–2 weeks |
+| **M2** | Battle vertical slice | Fortify phase, 3 engines, 5 ammo types, 4 troop types, win conditions, basic AI (easy/normal), placeholder art | 2–3 weeks |
+| **M3** | Roguelite loop | Run map (1 act), rewards/draft, shop, rest/forge, relics (~15), fort damage carry-over, save/resume mid-run | 3–4 weeks |
+| **M4** | Content and balance | 3 acts and bosses, 3 factions, ~40 relics, ~20 ammo, meta unlocks, headless balance sims | 4–6 weeks |
+| **M5** | Mobile polish | Final art and audio pass, haptics, tutorial, accessibility (colorblind, one-handed aim), performance on low-end Android | 3–4 weeks |
+| **M6** | Async multiplayer | Nakama integration, accounts, Ghost Siege (attack saved forts), shot-result playback, leaderboards | 4–6 weeks |
+| **M7** | Soft launch | TestFlight / Play internal → limited regions, analytics, crash reporting | 2–3 weeks |
+| **M8+** | Full version | PC/Steam export, live duels, co-op runs, optional 3D tabletop presentation, controller and mouse input, more content | ongoing |
+
+Gate after **M1**: if aiming and toppling don't feel good on a phone, stop and fix that before building anything else.
+
+---
+
+## 5. Risks
+
+| Risk | Mitigation |
+|---|---|
+| Physics feels floaty or unpredictable on small screens | Early M1 playtests. Tune mass, damping, and sleep thresholds. Show a trajectory preview for the first arc segment. |
+| Physics nondeterminism breaks multiplayer | Shooter-authoritative results plus playback (§3.1) |
+| Battles run too long on mobile | Cap troops and fort size, add a commander-kill shortcut, time out settling |
+| AI too strong or too dumb | Aim-noise difficulty knobs, headless sim tuning |
+| Performance with many rigid bodies on low-end Android | Block budget, sleep aggressively, merge static pieces, profile from M2 |
+| IP confusion with existing board games | Original name, factions, art, and rules text throughout (see top note) |
+
+---
+
+## 6. Open questions for the owner
+1. **Name and theme:** pick a final title and setting (classic medieval, fantasy, whimsical toy-soldiers, …).
+2. **Art direction:** 2D hand-drawn, pixel art, or low-poly 3D rendered side-on?
+3. **Monetization:** premium (paid up front), free with cosmetics, or free demo plus unlock?
+4. **Multiplayer priority:** is async Ghost Siege enough for launch, or is a live 1v1 duel a must-have?
+5. **Platforms first:** iOS, Android, or both? (iOS needs a Mac for builds and signing.)
+6. **Team:** solo dev plus Claude, or are artists/sound designers available? This changes the milestone sizes a lot.
